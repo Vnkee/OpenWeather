@@ -48,14 +48,20 @@ def requisitar_json(url, parametros):
         raise ErroConsulta("A API retornou uma resposta inválida.")
 
 
-def buscar_coordenadas(cidade, chave):
-    """Converte o nome da cidade em latitude/longitude (Geocoding API)."""
-    dados = requisitar_json(URL_GEOCODIFICACAO, {"q": cidade, "limit": 1, "appid": chave})
+def buscar_coordenadas(cidade, chave, pais="BR"):
+    """Converte o nome da cidade em latitude/longitude (Geocoding API).
+    pais="BR" restringe a busca ao Brasil (a API aceita 'cidade,BR');
+    pais=None busca no mundo todo. Se o usuário já digitou uma vírgula
+    (ex.: 'Lisboa,PT'), o texto é respeitado como foi escrito."""
+    consulta = f"{cidade},{pais}" if pais and "," not in cidade else cidade
+    dados = requisitar_json(URL_GEOCODIFICACAO, {"q": consulta, "limit": 1, "appid": chave})
     if not dados:  # lista vazia = cidade não encontrada
-        raise ErroConsulta(f"Cidade “{cidade}” não encontrada.")
+        onde = " no Brasil" if pais else ""
+        raise ErroConsulta(f"Cidade “{cidade}” não encontrada{onde}.")
     local = dados[0]
     try:
         return {"nome": local["name"], "pais": local["country"],
+                "estado": local.get("state"),  # pode não vir; por isso .get
                 "lat": local["lat"], "lon": local["lon"]}
     except (KeyError, TypeError):
         raise ErroConsulta("A API retornou uma resposta inválida.")
