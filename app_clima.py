@@ -8,10 +8,8 @@ import api_clima as api
 
 st.set_page_config(page_title="Clima", page_icon="🌦️", layout="wide")
 
-
+#Chave do Streamlit Secrets 
 def obter_chave():
-    """Chave do Streamlit Secrets (local: .streamlit/secrets.toml; nuvem: painel
-    Secrets). Se não houver, tenta a variável de ambiente."""
     try:
         return st.secrets["OPENWEATHER_API_KEY"]
     except Exception:
@@ -37,7 +35,7 @@ def mostrar_clima_atual(local, atual):
     partes = [local["nome"], local.get("estado"), local["pais"]]
     st.header(", ".join(p for p in partes if p), anchor=False)
 
-    # ---- Condições climáticas: dois cartões iguais, conteúdo centralizado ----
+    #Condições climáticas: dois cartões iguais, conteúdo centralizado ----
     st.subheader("Condições climáticas", anchor=False)
     col_clima, col_sensacao = st.columns(2)
 
@@ -65,7 +63,7 @@ def mostrar_clima_atual(local, atual):
             f'{atual["temperatura"]:.1f} °C</div></div>',
             unsafe_allow_html=True)
 
-    # ---- Indicadores meteorológicos: 3 cartões (empilham no celular) ----
+    #Indicadores meteorológicos
     st.subheader("Indicadores meteorológicos", anchor=False)
     indicadores = [
         ("💧 Umidade relativa", f"{atual['umidade']} %",
@@ -79,10 +77,8 @@ def mostrar_clima_atual(local, atual):
         with coluna.container(border=True):
             st.metric(rotulo, valor, help=ajuda)
 
-
+#Gráfico de linha de um dia: temperatura prevista a cada 3 horas,com o ícone do clima acima de cada ponto e o valor escrito no ponto
 def grafico_dia(blocos):
-    """Gráfico de linha de um dia: temperatura prevista a cada 3 horas,
-    com o ícone do clima acima de cada ponto e o valor escrito no ponto."""
     horas = [f"{b['momento'].hour:02d}h" for b in blocos]
     temps = [b["temperatura"] for b in blocos]
     t_min, t_max = min(temps), max(temps)
