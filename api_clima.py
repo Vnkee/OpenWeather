@@ -108,7 +108,7 @@ def buscar_previsao(local, chave):
 
 
 def resumir_por_dia(previsao):
-    """Agrupa os blocos de 3h por dia: {data: {min, max, icone, descricao}}.
+    """Agrupa os blocos de 3h por dia: {data: {min, max, media, icone, descricao}}.
     O ícone do dia é o do bloco mais próximo do meio-dia."""
     dias = {}
     for item in previsao:
@@ -116,13 +116,17 @@ def resumir_por_dia(previsao):
         temp = item["temperatura"]
         distancia = abs(item["momento"].hour - 12)
         if dia not in dias:
-            dias[dia] = {"min": temp, "max": temp, "dist": distancia,
+            dias[dia] = {"min": temp, "max": temp, "soma": temp, "n": 1, "dist": distancia,
                          "icone": item["icone"], "descricao": item["descricao"]}
             continue
         d = dias[dia]
         d["min"], d["max"] = min(d["min"], temp), max(d["max"], temp)
+        d["soma"] += temp
+        d["n"] += 1
         if distancia < d["dist"]:
             d["dist"], d["icone"], d["descricao"] = distancia, item["icone"], item["descricao"]
+    for d in dias.values():
+        d["media"] = d["soma"] / d["n"]  # média dos blocos de 3h previstos no dia
     return dias
 
 
@@ -131,3 +135,10 @@ def rotulo_dia(dia, hoje):
     if dia == hoje:
         return "Hoje"
     return f"{DIAS_SEMANA[dia.weekday()]} {dia:%d/%m}"
+
+
+def emoji_clima(icone):
+    """O código do ícone ('10d') começa com 2 dígitos que indicam a condição."""
+    emojis = {"01": "☀️", "02": "🌤️", "03": "⛅", "04": "☁️", "09": "🌧️",
+              "10": "🌦️", "11": "⛈️", "13": "❄️", "50": "🌫️"}
+    return emojis.get(icone[:2], "🌡️")
